@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -30,6 +31,12 @@ jobs:
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp MainActivity.kt app/src/main/java/
           cp "build (1).gradle" app/build.gradle
+
+      - name: Correggi target Java
+        run: |
+          sed -i 's/VERSION_1_8/VERSION_17/g' app/build.gradle
+          sed -i 's/"1.8"/"17"/g' app/build.gradle
+          sed -i "s/'1.8'/'17'/g" app/build.gradle
 
       - name: Compila APK
         run: gradle assembleDebug
