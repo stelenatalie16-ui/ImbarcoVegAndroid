@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>L'Imbarco Veg - Gestione Cucina</title>
+
+    <!-- Favicon e icona schermata Home SVG data URI de L'Imbarco -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%23f3ebd1'/%3E%3Cpath d='M52 20 C32 16, 20 34, 24 52 C28 66, 40 76, 52 74 C56 73, 56 64, 55 48 C54 32, 56 21, 52 20 Z' fill='%236f874f'/%3E%3Cpath d='M58 20 C68 12, 86 18, 90 34 C91 38, 86 41, 78 43 C70 45, 62 49, 57 52 C55 44, 55 26, 58 20 Z' fill='%232f4b2b'/%3E%3Cpath d='M60 55 C68 46, 86 38, 96 46 C104 54, 96 72, 80 78 C68 82, 59 78, 57 70 C55 64, 56 59, 60 55 Z' fill='%23527342'/%3E%3Cg stroke='%232f4b2b' stroke-width='3.2' stroke-linecap='round'%3E%3Cline x1='43' y1='78' x2='47' y2='89'/%3E%3Cline x1='54' y1='80' x2='55' y2='90'/%3E%3Cline x1='66' y1='80' x2='65' y2='90'/%3E%3Cline x1='77' y1='77' x2='73' y2='89'/%3E%3C/g%3E%3Cpath d='M43 92 H77 L73 107 Q72 110 68 110 H52 Q48 110 47 107 Z' fill='%23c84b28'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%23f3ebd1'/%3E%3Cpath d='M52 20 C32 16, 20 34, 24 52 C28 66, 40 76, 52 74 C56 73, 56 64, 55 48 C54 32, 56 21, 52 20 Z' fill='%236f874f'/%3E%3Cpath d='M58 20 C68 12, 86 18, 90 34 C91 38, 86 41, 78 43 C70 45, 62 49, 57 52 C55 44, 55 26, 58 20 Z' fill='%232f4b2b'/%3E%3Cpath d='M60 55 C68 46, 86 38, 96 46 C104 54, 96 72, 80 78 C68 82, 59 78, 57 70 C55 64, 56 59, 60 55 Z' fill='%23527342'/%3E%3Cg stroke='%232f4b2b' stroke-width='3.2' stroke-linecap='round'%3E%3Cline x1='43' y1='78' x2='47' y2='89'/%3E%3Cline x1='54' y1='80' x2='55' y2='90'/%3E%3Cline x1='66' y1='80' x2='65' y2='90'/%3E%3Cline x1='77' y1='77' x2='73' y2='89'/%3E%3C/g%3E%3Cpath d='M43 92 H77 L73 107 Q72 110 68 110 H52 Q48 110 47 107 Z' fill='%23c84b28'/%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bgWarm: '#F6F7F4',
+                        cream: '#F3EBD1',
+                        terracotta: {
+                            DEFAULT: '#C84B28',
+                            soft: '#F9ECE8'
+                        },
+                        sage: {
+                            DEFAULT: '#556B5D',
+                            olive: '#6F874F',
+                            light: '#6B806E',
+                            soft: '#E3EAE4',
+                            dark: '#2F4B2B'
+                        },
+                        charcoal: '#232824',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F6F7F4;
+            color: #232824;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Nasconde scrollbar orizzontale sui filtri a pillola */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Spazio sicurezza bottom bar */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ================= HEADER FISSO ================= -->
+    <header class="sticky top-0 z-30 bg-[#F6F7F4]/95 backdrop-blur-md border-b border-sage-soft shadow-sm">
+        <div class="max-w-xl mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
+            <!-- Logo, Titolo e Azioni rapide -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <!-- Logo circolare SVG inline de L'Imbarco -->
+                    <div class="w-11 h-11 rounded-full overflow-hidden shrink-0 shadow-sm ring-1 ring-sage-soft bg-cream">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Logo L'Imbarco Veg">
+                            <circle cx="60" cy="60" r="58" fill="#f3ebd1"/>
+                            <!-- Foglia sinistra verde oliva -->
+                            <path d="M52 20 C32 16, 20 34, 24 52 C28 66, 40 76, 52 74 C56 73, 56 64, 55 48 C54 32, 56 21, 52 20 Z" fill="#6f874f"/>
+                            <!-- Foglia superiore destra verde bosco scuro -->
+                            <path d="M58 20 C68 12, 86 18, 90 34 C91 38, 86 41, 78 43 C70 45, 62 49, 57 52 C55 44, 55 26, 58 20 Z" fill="#2f4b2b"/>
+                            <!-- Foglia inferiore destra verde salvia medio -->
+                            <path d="M60 55 C68 46, 86 38, 96 46 C104 54, 96 72, 80 78 C68 82, 59 78, 57 70 C55 64, 56 59, 60 55 Z" fill="#527342"/>
+                            <!-- 4 corte linee inclinate verde scuro -->
+                            <g stroke="#2f4b2b" stroke-width="3.2" stroke-linecap="round">
+                                <line x1="43" y1="78" x2="47" y2="89"/>
+                                <line x1="54" y1="80" x2="55" y2="90"/>
+                                <line x1="66" y1="80" x2="65" y2="90"/>
+                                <line x1="77" y1="77" x2="73" y2="89"/>
+                            </g>
+                            <!-- Cestello trapezoidale terracotta -->
+                            <path d="M43 92 H77 L73 107 Q72 110 68 110 H52 Q48 110 47 107 Z" fill="#c84b28"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-lg font-extrabold tracking-tight text-charcoal leading-tight truncate">
+                            L'Imbarco Veg
+                        </h1>
+                        <p id="current-date" class="text-xs font-semibold text-sage-dark capitalize truncate">
+                            Gestione Cucina
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btn-open-new-dish" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-sage-dark text-white text-xs font-bold hover:bg-sage active:scale-95 transition shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Nuovo piatto</span>
+                    </button>
+                    <button type="button" id="btn-open-restore" aria-label="Ripristina Menu base" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white border border-sage-soft text-charcoal text-xs font-bold hover:bg-cream/60 active:scale-95 transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-sage-dark"></i>
+                        <span class="hidden sm:inline">Menu base</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra di Ricerca -->
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-charcoal/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="search-input" placeholder="Cerca piatto, preparazione o ingrediente..."
+                    class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border border-sage-soft text-charcoal placeholder:text-charcoal/40 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sage/40">
+                <button type="button" id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-charcoal/45 hover:text-charcoal">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Filtri Categoria a Pillola -->
+            <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <button type="button" data-cat="Tutte" class="cat-filter-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition bg-charcoal text-white shadow-sm">
+                    Tutte
+                </button>
+                <button type="button" data-cat="Antipasti / Contorni" class="cat-filter-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition bg-white border border-sage-soft text-charcoal/80">
+                    Antipasti / Contorni
+                </button>
+                <button type="button" data-cat="Primi" class="cat-filter-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition bg-white border border-sage-soft text-charcoal/80">
+                    Primi
+                </button>
+                <button type="button" data-cat="Dolci" class="cat-filter-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition bg-white border border-sage-soft text-charcoal/80">
+                    Dolci
+                </button>
+                <button type="button" data-cat="Basi & Cucina" class="cat-filter-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition bg-white border border-sage-soft text-charcoal/80">
+                    Basi & Cucina
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= CONTENUTO PRINCIPALE ================= -->
+    <main class="flex-1 max-w-xl w-full mx-auto px-4 pt-4 pb-28">
+
+        <!-- ================= TAB 1: PREPARAZIONI ================= -->
+        <section id="tab-preparazioni" class="space-y-4">
+
+            <!-- Card Avanzamento Globale -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-sage-soft space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-charcoal">Preparazioni selezionate</h2>
+                        <p id="prep-global-counter" class="text-xs font-bold text-sage-dark mt-0.5">0/0 da fare</p>
+                    </div>
+                    <button type="button" id="btn-open-reset-preps" class="px-3.5 py-2 rounded-xl bg-sage-soft text-sage-dark hover:bg-sage-dark hover:text-white text-xs font-bold flex items-center gap-1.5 active:scale-95 transition shrink-0">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        Azzera spunte
+                    </button>
+                </div>
+                <div class="w-full h-3.5 bg-sage-soft rounded-full overflow-hidden">
+                    <div id="prep-global-bar" class="h-full bg-sage-olive transition-all duration-300 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Controllo Espandi/Chiudi tutti -->
+            <div class="flex items-center justify-between px-1">
+                <span id="prep-dishes-count" class="text-xs font-bold uppercase tracking-wider text-charcoal/60">20 piatti</span>
+                <div class="flex items-center gap-3">
+                    <button type="button" id="btn-expand-all" class="text-xs font-bold text-sage-dark hover:underline">Espandi tutti</button>
+                    <span class="text-charcoal/25">|</span>
+                    <button type="button" id="btn-collapse-all" class="text-xs font-bold text-charcoal/60 hover:underline">Chiudi tutti</button>
+                </div>
+            </div>
+
+            <!-- Lista Schede Piatti (Preparazioni) -->
+            <div id="prep-dishes-list" class="space-y-3">
+                <!-- Popolato via JS -->
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: LISTA SPESA ================= -->
+        <section id="tab-lista-spesa" class="space-y-4 hidden">
+
+            <!-- Pannello Azioni Condivisione WhatsApp & Google Keep -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-sage-soft space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-charcoal">Lista spesa</h2>
+                        <p id="order-selected-counter" class="text-xs font-bold text-sage-dark mt-0.5">0 ingredienti in lista spesa</p>
+                    </div>
+                    <button type="button" id="btn-clear-orders" class="px-3 py-2 rounded-xl bg-bgWarm border border-sage-soft text-charcoal/80 hover:text-charcoal text-xs font-bold active:scale-95 transition shrink-0">
+                        Azzera spunte
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" id="btn-copy-whatsapp" class="w-full py-3.5 px-4 rounded-xl bg-sage-dark hover:bg-black text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition">
+                        <i data-lucide="share-2" class="w-4 h-4 shrink-0"></i>
+                        <span>Copia lista per WhatsApp</span>
+                    </button>
+                    <button type="button" id="btn-send-keep" class="w-full py-3.5 px-4 rounded-xl bg-cream hover:bg-[#ebdfb9] border border-[#d6c592] text-charcoal font-bold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition">
+                        <i data-lucide="sticky-note" class="w-4 h-4 shrink-0 text-terracotta"></i>
+                        <span>Invia a Google Keep</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Toggle Vista (Per piatto / Lista unica) -->
+            <div class="bg-white p-1 rounded-xl border border-sage-soft grid grid-cols-2 gap-1">
+                <button type="button" id="btn-view-grouped" class="py-2.5 rounded-lg text-xs font-bold bg-sage-dark text-white transition">
+                    Per piatto
+                </button>
+                <button type="button" id="btn-view-flat" class="py-2.5 rounded-lg text-xs font-bold text-charcoal/70 hover:bg-bgWarm transition">
+                    Lista unica
+                </button>
+            </div>
+
+            <!-- Contenitore Lista Spesa -->
+            <div id="order-list-container" class="space-y-3">
+                <!-- Popolato via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= BARRA NAVIGAZIONE INFERIORE FISSA ================= -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-sage-soft shadow-[0_-4px_20px_rgba(0,0,0,0.05)] pb-safe">
+        <div class="max-w-xl mx-auto grid grid-cols-2">
+            <button type="button" id="nav-preparazioni" data-tab="preparazioni" class="nav-tab-btn flex flex-col items-center justify-center py-3 px-2 text-sage-dark transition active:bg-sage-soft/50">
+                <div class="relative">
+                    <i data-lucide="check-square" class="w-6 h-6"></i>
+                    <span id="badge-prep-selected" class="hidden absolute -top-1.5 -right-3 min-w-[20px] h-[18px] px-1 rounded-full bg-sage-dark text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+                </div>
+                <span class="text-xs font-extrabold mt-1">Preparazioni</span>
+            </button>
+            <button type="button" id="nav-lista-spesa" data-tab="lista-spesa" class="nav-tab-btn flex flex-col items-center justify-center py-3 px-2 text-charcoal/45 transition active:bg-sage-soft/50">
+                <div class="relative">
+                    <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                    <span id="badge-order-selected" class="hidden absolute -top-1.5 -right-3 min-w-[20px] h-[18px] px-1 rounded-full bg-terracotta text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+                </div>
+                <span class="text-xs font-extrabold mt-1">Lista spesa</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= TOAST DI NOTIFICA ================= -->
+    <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] bg-charcoal text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 -translate-y-2 text-center">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#a4c67d] shrink-0"></i>
+        <span id="toast-msg">Operazione completata</span>
+    </div>
+
+    <!-- ================= MODALE: AZZERA SPUNTE PREPARAZIONI ================= -->
+    <div id="modal-reset-preps" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <h3 class="text-lg font-extrabold text-charcoal">Azzera spunte fine turno?</h3>
+            <p class="text-sm text-charcoal/70 leading-relaxed">
+                Tutte le preparazioni torneranno a <strong>0/Y da fare</strong> per il nuovo turno. I piatti e le preparazioni aggiunte resteranno salvati.
+            </p>
+            <div class="flex gap-2 pt-1">
+                <button type="button" data-close-modal="modal-reset-preps" class="flex-1 py-3 rounded-xl bg-bgWarm text-charcoal font-bold text-sm">
+                    Annulla
+                </button>
+                <button type="button" id="btn-confirm-reset-preps" class="flex-1 py-3 rounded-xl bg-sage-dark text-white font-bold text-sm">
+                    Azzera tutte
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODALE: RIPRISTINA MENU BASE ================= -->
+    <div id="modal-restore-menu" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <h3 class="text-lg font-extrabold text-charcoal">Ripristina Menu base?</h3>
+            <p class="text-sm text-charcoal/70 leading-relaxed">
+                Questa azione ricarica tutti i <strong>20 piatti originali</strong> de <strong>L'Imbarco Veg</strong>, rimuovendo eventuali modifiche locali.
+            </p>
+            <div class="flex gap-2 pt-1">
+                <button type="button" data-close-modal="modal-restore-menu" class="flex-1 py-3 rounded-xl bg-bgWarm text-charcoal font-bold text-sm">
+                    Annulla
+                </button>
+                <button type="button" id="btn-confirm-restore" class="flex-1 py-3 rounded-xl bg-terracotta text-white font-bold text-sm">
+                    Ripristina
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODALE: NUOVO PIATTO ================= -->
+    <div id="modal-new-dish" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-charcoal">Nuovo piatto</h3>
+                <button type="button" data-close-modal="modal-new-dish" class="p-1.5 rounded-lg text-charcoal/45 hover:text-charcoal hover:bg-bgWarm">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="new-dish-form" class="space-y-3.5">
+                <div>
+                    <label for="new-dish-name" class="block text-xs font-extrabold uppercase tracking-wider text-charcoal/70 mb-1">Nome piatto *</label>
+                    <input type="text" id="new-dish-name" required placeholder="Es. Lasagna ai funghi"
+                        class="w-full px-3.5 py-3 rounded-xl bg-bgWarm border border-sage-soft text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sage/40">
+                </div>
+                <div>
+                    <label for="new-dish-category" class="block text-xs font-extrabold uppercase tracking-wider text-charcoal/70 mb-1">Categoria</label>
+                    <select id="new-dish-category"
+                        class="w-full px-3.5 py-3 rounded-xl bg-bgWarm border border-sage-soft text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sage/40">
+                        <option value="Antipasti / Contorni">Antipasti / Contorni</option>
+                        <option value="Primi">Primi</option>
+                        <option value="Dolci">Dolci</option>
+                        <option value="Basi & Cucina">Basi & Cucina</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="new-dish-preps" class="block text-xs font-extrabold uppercase tracking-wider text-charcoal/70 mb-1">Preparazioni (una per riga o separate da virgola)</label>
+                    <textarea id="new-dish-preps" rows="3" placeholder="Es. fare besciamella&#10;tagliare funghi&#10;assemblare teglia"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-bgWarm border border-sage-soft text-sm font-medium text-charcoal focus:outline-none focus:ring-2 focus:ring-sage/40"></textarea>
+                </div>
+                <div>
+                    <label for="new-dish-ingredients" class="block text-xs font-extrabold uppercase tracking-wider text-charcoal/70 mb-1">Ingredienti (uno per riga o separati da virgola)</label>
+                    <textarea id="new-dish-ingredients" rows="3" placeholder="Es. sfoglia lasagna&#10;funghi porcini&#10;latte di soia"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-bgWarm border border-sage-soft text-sm font-medium text-charcoal focus:outline-none focus:ring-2 focus:ring-sage/40"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" data-close-modal="modal-new-dish" class="flex-1 py-3 rounded-xl bg-bgWarm text-charcoal font-bold text-sm">
+                        Annulla
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-sage-dark hover:bg-sage text-white font-bold text-sm shadow-sm active:scale-[0.98] transition">
+                        Crea piatto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODALE: ELIMINA PIATTO ================= -->
+    <div id="modal-delete-dish" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <h3 class="text-lg font-extrabold text-charcoal">Eliminare questo piatto?</h3>
+            <p class="text-sm text-charcoal/70 leading-relaxed">
+                Vuoi rimuovere <strong id="delete-dish-name" class="text-charcoal"></strong> con tutte le sue preparazioni e ingredienti?
+            </p>
+            <div class="flex gap-2 pt-1">
+                <button type="button" data-close-modal="modal-delete-dish" class="flex-1 py-3 rounded-xl bg-bgWarm text-charcoal font-bold text-sm">
+                    Annulla
+                </button>
+                <button type="button" id="btn-confirm-delete-dish" class="flex-1 py-3 rounded-xl bg-terracotta hover:bg-red-700 text-white font-bold text-sm">
+                    Elimina
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            'use strict';
+
+            // Nuova chiave localStorage v3 per evitare conflitti con vecchi dati
+            const STORAGE_KEY = 'imbarco_veg_kitchen_v3';
+
+            // Stato applicativo
+            let dishes = [];
+            let currentTab = 'preparazioni';
+            let currentCategory = 'Tutte';
+            let searchQuery = '';
+            let orderViewMode = 'grouped'; // 'grouped' | 'flat'
+            let dishIdToDelete = null;
+            let toastTimer = null;
+
+            // ================= DATI INIZIALI (20 PIATTI PRECARICATI) =================
+            function buildInitialData() {
+                const raw = [
+                    // 1-9: Antipasti / Contorni
+                    {
+                        category: 'Antipasti / Contorni',
+                        name: 'Patate al forno',
+                        preps: ['fare le patate', 'fare la salsa aglio'],
+                        ingredients: ['patate', 'aromi', 'bevanda vegetale']
+                    },
+                    {
+                        category: 'Antipasti / Contorni',
+                        name: 'Verdure tempura, forno e crostone',
+                        preps: ['verdure forno', 'verdure tempura', 'fare tempura', 'fare pane crostone', 'tagliare formaggio', 'fare teriaki'],
+                        ingredients: ['melanzane', 'zucchine', 'carote', 'cipolle rosse', 'formaggio vegano', 'soia']
+                    },
+                    {
+                        category: 'Antipasti / Contorni',
+                        name: 'Melanzane',
+                        preps: ['fare melanzane', 'mettere pomodoro', 'gratinate con form'],
+                        ingredients: ['melanzane viola', 'melanzane nere', 'melanzane striate', 'passata pomodoro', 'formaggio per gratinare']
+                    },
+                    {
+                        category: 'Antipasti / Contorni',
+                        name: 'Polpette',
+                        preps: ['fare impasto polpette', 'fare polpette', 'infornare polpette', 'fare sugo polpette'],
+                        ingredients: ['lenticchie', 'pangrattato', 'pomodori secchi', 'passata pomodoro', 'basilico']
+                    },
+                    {
+                        category: 'Antipasti / Contorni',
+                        name: 'Frantoiana',
+                        preps: ['fare frantoiana'],
+                        ingredients: ['cavolo nero', 'patate', 'zucca', 'fagioli borlotti']
+                    },
+                    {
+                        category: 'Antipasti / Contorni',
+                        name: 'Focaccia',
+                        preps: ['fare tofu', 'fare spinaci', 'fare coleslaw'],
+                        ingredients: ['tofu affumicato', 'spinaci', 'yogurt soia', 'cavolo cappuccio', 'pan focaccia']
+                    },
+                    {
+                        category: 'Antipasti / Contorni',
+                        name: 'Sandwich',
+                        preps: ['fare sedano rapa', 'fare cipolla caramellata', 'tagliare pomodoro', 'pulire insalata', 'tagliare sedano rapa'],
+                        ingredients: ['pane per sandwich', 'sedano rapa', 'cipolla tropea', 'olive', 'pomodoro', 'gentilina']
+                    },
+                    {
+                        category: 'Antipasti / Contorni',
+                        name: 'Ceci',
+                        preps: ['fare ceci'],
+                        ingredients: ['ceci', 'patate', 'latte di cocco', 'curry', 'sedano']
+                    },
+                    {
+                        category: 'Antipasti / Contorni',
+                        name: 'Spezzatino',
+                        preps: ['tagliare tofu e marinare', 'fare salsa'],
+                        ingredients: ['tofu fresco', 'cipolloto', 'teriaki']
+                    },
+                    // 10-13: Primi
+                    {
+                        category: 'Primi',
+                        name: 'Udon',
+                        preps: ['tagliare verdure', 'tagliare porro', 'preparare base'],
+                        ingredients: ['carote', 'zucchine', 'cavolo cappuccio', 'germogli di soia', 'porro', 'Tabasco', 'burro di arachidi', 'teriaki', 'barbecue', 'sesamo', 'udon']
+                    },
+                    {
+                        category: 'Primi',
+                        name: 'Orecchiette',
+                        preps: ['fare salsa aglio', 'tagliare cime di rapa'],
+                        ingredients: ['cime di rapa', 'peperoncino', 'orecchiete']
+                    },
+                    {
+                        category: 'Primi',
+                        name: 'Mezze maniche',
+                        preps: ['fare sugo'],
+                        ingredients: ['muscolo di grano', 'passata pomodoro', 'sedano', 'carote', 'spezie', 'mezze maniche']
+                    },
+                    {
+                        category: 'Primi',
+                        name: 'Cavateli',
+                        preps: ['bollire broccoli', 'passare broccoli', 'preparare seitan'],
+                        ingredients: ['broccoli', 'cavatelli', 'olive', 'seitan']
+                    },
+                    // 14-17: Dolci
+                    {
+                        category: 'Dolci',
+                        name: 'Brownies',
+                        preps: ['fare brownies', 'fare marmellata arancia'],
+                        ingredients: ['margarina', 'zucchero', 'arancia buccia edibile', 'cioccolato fondente', 'nocciole', 'noci', 'acqua faba']
+                    },
+                    {
+                        category: 'Dolci',
+                        name: 'Semifreddo',
+                        preps: ['fare semifreddo', 'fare cioccolato per salsa'],
+                        ingredients: ['panna vegetale', 'crema nocciole 100%', 'zucchero', 'leone 70']
+                    },
+                    {
+                        category: 'Dolci',
+                        name: 'Panna cotte',
+                        preps: ['fare panna cotta', 'fare caramello salato', 'fare sciroppo banana'],
+                        ingredients: ['panna vegetale', 'bevanda vegetale', 'zucchero', 'xantana', 'agar agar', 'vaniglia', 'banane', 'zucchero di canna']
+                    },
+                    {
+                        category: 'Dolci',
+                        name: 'Torta pane',
+                        preps: ['fare torta di pane', 'tagliare mele'],
+                        ingredients: ['mele', 'cannella', 'zucchero']
+                    },
+                    // 18-20: Basi & Cucina
+                    {
+                        category: 'Basi & Cucina',
+                        name: 'Olio agliato',
+                        preps: ['fare olio agliato'],
+                        ingredients: ['aglio', 'olio']
+                    },
+                    {
+                        category: 'Basi & Cucina',
+                        name: 'Friggitrice',
+                        preps: ['pulire friggitire', 'filtrare olio', 'cambiare olio'],
+                        ingredients: ['olio altoleico']
+                    },
+                    {
+                        category: 'Basi & Cucina',
+                        name: 'Teriaki',
+                        preps: ['fare teriaki'],
+                        ingredients: ['salsa soia']
+                    }
+                ];
+
+                return raw.map((d, dIdx) => ({
+                    id: `dish_${dIdx}`,
+                    category: d.category,
+                    name: d.name,
+                    open: dIdx < 2,
+                    preps: d.preps.map((text, pIdx) => ({
+                        id: `prep_${dIdx}_${pIdx}`,
+                        text,
+                        done: false
+                    })),
+                    ingredients: d.ingredients.map((name, iIdx) => ({
+                        id: `ing_${dIdx}_${iIdx}`,
+                        name,
+                        note: '',
+                        ordered: false
+                    }))
+                }));
+            }
+
+            // ================= SICUREZZA E STORAGE =================
+            function escapeHtml(value) {
+                return String(value ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function loadData() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            dishes = parsed;
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Errore lettura localStorage:', err);
+                }
+                dishes = buildInitialData();
+                saveData();
+            }
+
+            function saveData() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(dishes));
+                } catch (err) {
+                    console.warn('Errore salvataggio localStorage:', err);
+                }
+            }
+
+            function safeRefreshIcons() {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    try {
+                        window.lucide.createIcons();
+                    } catch (err) {
+                        console.warn('Errore icone Lucide:', err);
+                    }
+                }
+            }
+
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                const toastMsg = document.getElementById('toast-msg');
+                if (!toast || !toastMsg) return;
+
+                toastMsg.textContent = msg;
+                toast.classList.remove('opacity-0', '-translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                    toast.classList.add('opacity-0', '-translate-y-2');
+                }, 2600);
+            }
+
+            // ================= FILTRI =================
+            function getFilteredDishes() {
+                return dishes.filter(d => {
+                    const matchCat = currentCategory === 'Tutte' || d.category === currentCategory;
+                    if (!matchCat) return false;
+                    if (!searchQuery) return true;
+
+                    const q = searchQuery;
+                    return (
+                        d.name.toLowerCase().includes(q) ||
+                        d.category.toLowerCase().includes(q) ||
+                        d.preps.some(p => p.text.toLowerCase().includes(q)) ||
+                        d.ingredients.some(i => i.name.toLowerCase().includes(q))
+                    );
+                });
+            }
+
+            // ================= MODALI =================
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+
+            // ================= RENDERING =================
+            function updateCountersAndBadges() {
+                let totalPreps = 0;
+                let selectedPreps = 0;
+                let selectedOrders = 0;
+
+                dishes.forEach(d => {
+                    totalPreps += d.preps.length;
+                    selectedPreps += d.preps.filter(p => p.done).length;
+                    selectedOrders += d.ingredients.filter(i => i.ordered).length;
+                });
+
+                const pct = totalPreps === 0 ? 0 : Math.round((selectedPreps / totalPreps) * 100);
+                document.getElementById('prep-global-counter').textContent = `${selectedPreps}/${totalPreps} da fare`;
+                document.getElementById('prep-global-bar').style.width = `${pct}%`;
+
+                const badgePrep = document.getElementById('badge-prep-selected');
+                if (selectedPreps > 0) {
+                    badgePrep.textContent = selectedPreps;
+                    badgePrep.classList.remove('hidden');
+                } else {
+                    badgePrep.classList.add('hidden');
+                }
+
+                document.getElementById('order-selected-counter').textContent =
+                    selectedOrders === 1 ? '1 ingrediente in lista spesa' : `${selectedOrders} ingredienti in lista spesa`;
+
+                const badgeOrder = document.getElementById('badge-order-selected');
+                if (selectedOrders > 0) {
+                    badgeOrder.textContent = selectedOrders;
+                    badgeOrder.classList.remove('hidden');
+                } else {
+                    badgeOrder.classList.add('hidden');
+                }
+            }
+
+            function renderPreps() {
+                const container = document.getElementById('prep-dishes-list');
+                const filtered = getFilteredDishes();
+                document.getElementById('prep-dishes-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'piatto' : 'piatti'}`;
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="bg-white rounded-2xl p-8 border border-dashed border-sage/30 text-center">
+                            <p class="text-sm font-semibold text-charcoal/55">Nessun piatto trovato con questo filtro.</p>
+                        </div>`;
+                    return;
+                }
+
+                container.innerHTML = filtered.map(dish => {
+                    const total = dish.preps.length;
+                    const selected = dish.preps.filter(p => p.done).length;
+                    const isOpen = searchQuery ? true : dish.open;
+
+                    return `
+                    <article class="bg-white rounded-2xl border ${selected > 0 ? 'border-sage-olive/60' : 'border-sage-soft'} shadow-sm overflow-hidden transition">
+                        <button type="button" data-action="toggle-dish" data-dish-id="${escapeHtml(dish.id)}" class="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left active:bg-bgWarm transition">
+                            <div class="min-w-0 flex-1">
+                                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-sage-olive mb-0.5">
+                                    ${escapeHtml(dish.category)}
+                                </span>
+                                <h3 class="text-base font-extrabold text-charcoal leading-tight truncate">
+                                    ${escapeHtml(dish.name)}
+                                </h3>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${selected > 0 ? 'bg-sage-dark text-white' : 'bg-sage-soft text-sage-dark'}">
+                                    ${selected}/${total} da fare
+                                </span>
+                                <i data-lucide="chevron-down" class="w-5 h-5 text-charcoal/50 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}"></i>
+                            </div>
+                        </button>
+
+                        <div class="${isOpen ? 'block' : 'hidden'} border-t border-sage-soft/70 bg-[#FAFBF8] px-3 py-3 space-y-2">
+                            ${dish.preps.map(prep => `
+                                <div class="flex items-center gap-3 p-3 rounded-xl border transition ${prep.done ? 'bg-sage-soft/85 border-sage-dark shadow-[inset_0_0_0_1px_rgba(47,75,43,0.12)]' : 'bg-white border-sage-soft'}">
+                                    <button type="button" data-action="toggle-prep" data-dish-id="${escapeHtml(dish.id)}" data-prep-id="${escapeHtml(prep.id)}" aria-label="Seleziona preparazione" class="w-7 h-7 rounded-lg border-2 shrink-0 flex items-center justify-center transition ${prep.done ? 'bg-sage-dark border-sage-dark text-white' : 'border-sage/40 bg-bgWarm text-transparent'}">
+                                        <i data-lucide="check" class="w-4 h-4"></i>
+                                    </button>
+                                    <span data-action="toggle-prep" data-dish-id="${escapeHtml(dish.id)}" data-prep-id="${escapeHtml(prep.id)}" class="flex-1 text-sm text-charcoal cursor-pointer leading-snug select-none ${prep.done ? 'font-bold' : 'font-normal'}">
+                                        ${escapeHtml(prep.text)}
+                                    </span>
+                                    <button type="button" data-action="delete-prep" data-dish-id="${escapeHtml(dish.id)}" data-prep-id="${escapeHtml(prep.id)}" aria-label="Elimina preparazione" class="p-2 rounded-lg text-charcoal/35 hover:text-terracotta hover:bg-terracotta-soft transition shrink-0">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+
+                            <!-- Aggiunta rapida preparazione -->
+                            <form data-form="add-prep" data-dish-id="${escapeHtml(dish.id)}" class="flex gap-2 pt-1">
+                                <input type="text" name="prepText" placeholder="Nuova preparazione..." required
+                                    class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-sage-soft text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sage/40">
+                                <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-sage-dark text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition shrink-0">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    <span>Aggiungi</span>
+                                </button>
+                            </form>
+
+                            <!-- Eliminazione piatto -->
+                            <div class="pt-1 flex justify-end">
+                                <button type="button" data-action="open-delete-dish" data-dish-id="${escapeHtml(dish.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-terracotta hover:bg-terracotta-soft transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    <span>Elimina piatto</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>`;
+                }).join('');
+            }
+
+            function renderOrders() {
+                const container = document.getElementById('order-list-container');
+                const filtered = getFilteredDishes();
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="bg-white rounded-2xl p-8 border border-dashed border-sage/30 text-center">
+                            <p class="text-sm font-semibold text-charcoal/55">Nessun ingrediente trovato.</p>
+                        </div>`;
+                    return;
+                }
+
+                if (orderViewMode === 'flat') {
+                    const flatItems = [];
+                    filtered.forEach(d => {
+                        d.ingredients.forEach(ing => {
+                            if (!searchQuery || ing.name.toLowerCase().includes(searchQuery) || d.name.toLowerCase().includes(searchQuery)) {
+                                flatItems.push({ dishId: d.id, dishName: d.name, ...ing });
+                            }
+                        });
+                    });
+
+                    flatItems.sort((a, b) => Number(b.ordered) - Number(a.ordered) || a.name.localeCompare(b.name, 'it', { sensitivity: 'base' }));
+
+                    container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-sage-soft shadow-sm p-3 space-y-2">
+                        ${flatItems.map(item => `
+                            <div class="flex items-center gap-2.5 p-2.5 rounded-xl border ${item.ordered ? 'border-terracotta bg-terracotta-soft/60' : 'border-sage-soft/70 bg-white'}">
+                                <button type="button" data-action="toggle-order" data-dish-id="${escapeHtml(item.dishId)}" data-ing-id="${escapeHtml(item.id)}" aria-label="Segna in lista spesa" class="w-7 h-7 rounded-lg border-2 shrink-0 flex items-center justify-center transition ${item.ordered ? 'bg-terracotta border-terracotta text-white' : 'border-charcoal/30 bg-bgWarm text-transparent'}">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </button>
+                                <div data-action="toggle-order" data-dish-id="${escapeHtml(item.dishId)}" data-ing-id="${escapeHtml(item.id)}" class="flex-1 min-w-0 cursor-pointer select-none">
+                                    <p class="text-sm font-bold text-charcoal leading-tight truncate">${escapeHtml(item.name)}</p>
+                                    <p class="text-[11px] font-semibold text-sage-olive truncate">${escapeHtml(item.dishName)}</p>
+                                </div>
+                                <input type="text" value="${escapeHtml(item.note || '')}" placeholder="Qtà / nota" data-role="order-note" data-dish-id="${escapeHtml(item.dishId)}" data-ing-id="${escapeHtml(item.id)}"
+                                    class="w-20 sm:w-24 px-2 py-1.5 rounded-lg bg-white border border-sage-soft text-xs font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sage/40">
+                                <button type="button" data-action="delete-order" data-dish-id="${escapeHtml(item.dishId)}" data-ing-id="${escapeHtml(item.id)}" aria-label="Rimuovi ingrediente" class="p-1.5 rounded-lg text-charcoal/35 hover:text-terracotta hover:bg-terracotta-soft transition shrink-0">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>`;
+                    return;
+                }
+
+                container.innerHTML = filtered.map(dish => {
+                    const selectedCount = dish.ingredients.filter(i => i.ordered).length;
+                    return `
+                    <article class="bg-white rounded-2xl border ${selectedCount > 0 ? 'border-terracotta/50' : 'border-sage-soft'} shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 bg-[#FAFBF8] border-b border-sage-soft/70 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-sage-olive">${escapeHtml(dish.category)}</span>
+                                <h3 class="text-sm font-extrabold text-charcoal truncate">${escapeHtml(dish.name)}</h3>
+                            </div>
+                            ${selectedCount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-terracotta text-white text-[11px] font-extrabold shrink-0">${selectedCount} in lista spesa</span>` : ''}
+                        </div>
+                        <div class="p-2.5 space-y-1.5">
+                            ${dish.ingredients.map(ing => `
+                                <div class="flex items-center gap-2 p-2 rounded-xl border ${ing.ordered ? 'border-terracotta bg-terracotta-soft/60' : 'border-transparent hover:bg-bgWarm'} transition">
+                                    <button type="button" data-action="toggle-order" data-dish-id="${escapeHtml(dish.id)}" data-ing-id="${escapeHtml(ing.id)}" aria-label="Segna in lista spesa" class="w-7 h-7 rounded-lg border-2 shrink-0 flex items-center justify-center transition ${ing.ordered ? 'bg-terracotta border-terracotta text-white' : 'border-charcoal/30 bg-bgWarm text-transparent'}">
+                                        <i data-lucide="check" class="w-4 h-4"></i>
+                                    </button>
+                                    <span data-action="toggle-order" data-dish-id="${escapeHtml(dish.id)}" data-ing-id="${escapeHtml(ing.id)}" class="flex-1 min-w-0 text-sm ${ing.ordered ? 'font-bold' : 'font-medium'} text-charcoal cursor-pointer leading-snug select-none">
+                                        ${escapeHtml(ing.name)}
+                                    </span>
+                                    <input type="text" value="${escapeHtml(ing.note || '')}" placeholder="Qtà / nota" data-role="order-note" data-dish-id="${escapeHtml(dish.id)}" data-ing-id="${escapeHtml(ing.id)}"
+                                        class="w-20 sm:w-24 px-2 py-1.5 rounded-lg bg-white border border-sage-soft text-xs font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-sage/40">
+                                    <button type="button" data-action="delete-order" data-dish-id="${escapeHtml(dish.id)}" data-ing-id="${escapeHtml(ing.id)}" aria-label="Rimuovi ingrediente" class="p-1.5 rounded-lg text-charcoal/35 hover:text-terracotta hover:bg-terracotta-soft transition shrink-0">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+
+                            <!-- Barra compatta aggiunta nuovo ingrediente per piatto -->
+                            <form data-form="add-ing" data-dish-id="${escapeHtml(dish.id)}" class="flex items-center gap-1.5 pt-2 mt-1 border-t border-sage-soft/60">
+                                <input type="text" name="ingName" placeholder="+ Nuovo ingrediente..." required
+                                    class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-bgWarm border border-sage-soft text-xs font-medium text-charcoal placeholder:text-charcoal/40 focus:outline-none focus:ring-2 focus:ring-sage/40">
+                                <input type="text" name="ingNote" placeholder="Qtà / nota"
+                                    class="w-20 px-2.5 py-2 rounded-xl bg-bgWarm border border-sage-soft text-xs font-medium text-charcoal placeholder:text-charcoal/40 focus:outline-none focus:ring-2 focus:ring-sage/40">
+                                <button type="submit" aria-label="Aggiungi ingrediente" class="p-2 rounded-xl bg-sage-dark text-white hover:bg-sage active:scale-95 transition shrink-0 flex items-center justify-center">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </article>`;
+                }).join('');
+            }
+
+            function renderAll() {
+                updateCountersAndBadges();
+                renderPreps();
+                renderOrders();
+                safeRefreshIcons();
+            }
+
+            // ================= CONDIVISIONE WHATSAPP & GOOGLE KEEP =================
+            function getUnifiedSelectedItems() {
+                const grouped = new Map();
+
+                dishes.forEach(d => {
+                    d.ingredients.forEach(item => {
+                        if (!item.ordered) return;
+                        const cleanName = item.name.trim();
+                        const key = cleanName.toLowerCase();
+                        if (!grouped.has(key)) {
+                            grouped.set(key, { name: cleanName, notes: [] });
+                        }
+                        const cleanNote = (item.note || '').trim();
+                        if (cleanNote) {
+                            grouped.get(key).notes.push(cleanNote);
+                        }
+                    });
+                });
+
+                return Array.from(grouped.values()).sort((a, b) =>
+                    a.name.localeCompare(b.name, 'it', { sensitivity: 'base' })
+                );
+            }
+
+            async function copyTextSafely(text) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        return true;
+                    } catch (err) {
+                        console.warn('Clipboard API fallita, uso fallback:', err);
+                    }
+                }
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    ta.setSelectionRange(0, 99999);
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    return ok;
+                } catch (err) {
+                    console.warn('Fallback copia fallito:', err);
+                    return false;
+                }
+            }
+
+            async function handleCopyWhatsApp() {
+                const items = getUnifiedSelectedItems();
+                if (items.length === 0) {
+                    showToast('Seleziona almeno un ingrediente in lista spesa');
+                    return;
+                }
+
+                const lines = items.map(item => {
+                    const note = item.notes.length > 0 ? ` (${item.notes.join(', ')})` : '';
+                    return `- ${item.name}${note}`;
+                });
+
+                const text = `Lista spesa - L'Imbarco Veg\n\n${lines.join('\n')}`;
+                const copied = await copyTextSafely(text);
+                showToast(copied ? 'Lista spesa copiata per WhatsApp!' : 'Impossibile copiare automaticamente');
+            }
+
+            async function handleSendToKeep() {
+                const items = getUnifiedSelectedItems();
+                if (items.length === 0) {
+                    showToast('Seleziona almeno un ingrediente in lista spesa');
+                    return;
+                }
+
+                const title = "Lista spesa - L'Imbarco Veg";
+                // Una voce per riga SENZA trattini per le caselle di spunta di Google Keep
+                const body = items.map(item => {
+                    const note = item.notes.length > 0 ? ` (${item.notes.join(', ')})` : '';
+                    return `${item.name}${note}`;
+                }).join('\n');
+
+                if (navigator.share && typeof navigator.share === 'function') {
+                    try {
+                        await navigator.share({ title, text: body });
+                        return;
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                        console.warn('navigator.share non riuscito, uso fallback:', err);
+                    }
+                }
+
+                const copied = await copyTextSafely(`${title}\n\n${body}`);
+                if (copied) {
+                    showToast('Lista copiata! Incollala in Keep e attiva le caselle di controllo');
+                } else {
+                    showToast('Apro Google Keep...');
+                }
+                window.open('https://keep.google.com', '_blank', 'noopener,noreferrer');
+            }
+
+            // ================= NAVIGAZIONE TAB =================
+            function switchTab(tab) {
+                currentTab = tab;
+                const prepSec = document.getElementById('tab-preparazioni');
+                const orderSec = document.getElementById('tab-lista-spesa');
+                const navPrep = document.getElementById('nav-preparazioni');
+                const navOrder = document.getElementById('nav-lista-spesa');
+
+                if (tab === 'preparazioni') {
+                    prepSec.classList.remove('hidden');
+                    orderSec.classList.add('hidden');
+                    navPrep.classList.add('text-sage-dark');
+                    navPrep.classList.remove('text-charcoal/45');
+                    navOrder.classList.add('text-charcoal/45');
+                    navOrder.classList.remove('text-sage-dark');
+                } else {
+                    prepSec.classList.add('hidden');
+                    orderSec.classList.remove('hidden');
+                    navOrder.classList.add('text-sage-dark');
+                    navOrder.classList.remove('text-charcoal/45');
+                    navPrep.classList.add('text-charcoal/45');
+                    navPrep.classList.remove('text-sage-dark');
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // ================= EVENT DELEGATION GLOBALE =================
+            function bindEvents() {
+                // Ricerca
+                const searchInput = document.getElementById('search-input');
+                const clearSearchBtn = document.getElementById('btn-clear-search');
+                searchInput.addEventListener('input', (e) => {
+                    searchQuery = e.target.value.trim().toLowerCase();
+                    clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+                    renderAll();
+                });
+                clearSearchBtn.addEventListener('click', () => {
+                    searchInput.value = '';
+                    searchQuery = '';
+                    clearSearchBtn.classList.add('hidden');
+                    renderAll();
+                });
+
+                // Filtri categoria
+                document.getElementById('category-filters').addEventListener('click', (e) => {
+                    const btn = e.target.closest('.cat-filter-btn');
+                    if (!btn) return;
+                    currentCategory = btn.dataset.cat;
+                    document.querySelectorAll('.cat-filter-btn').forEach(b => {
+                        b.className = 'cat-filter-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition bg-white border border-sage-soft text-charcoal/80';
+                    });
+                    btn.className = 'cat-filter-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition bg-charcoal text-white shadow-sm';
+                    renderAll();
+                });
+
+                // Navigazione tab inferiore
+                document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                });
+
+                // Bottoni Header & Azioni
+                document.getElementById('btn-open-new-dish').addEventListener('click', () => {
+                    openModal('modal-new-dish');
+                    setTimeout(() => document.getElementById('new-dish-name').focus(), 100);
+                });
+                document.getElementById('btn-open-restore').addEventListener('click', () => openModal('modal-restore-menu'));
+                document.getElementById('btn-open-reset-preps').addEventListener('click', () => openModal('modal-reset-preps'));
+
+                document.getElementById('btn-expand-all').addEventListener('click', () => {
+                    dishes.forEach(d => { d.open = true; });
+                    saveData();
+                    renderPreps();
+                    safeRefreshIcons();
+                });
+                document.getElementById('btn-collapse-all').addEventListener('click', () => {
+                    dishes.forEach(d => { d.open = false; });
+                    saveData();
+                    renderPreps();
+                    safeRefreshIcons();
+                });
+
+                // Toggle vista Lista spesa
+                const btnGrouped = document.getElementById('btn-view-grouped');
+                const btnFlat = document.getElementById('btn-view-flat');
+                btnGrouped.addEventListener('click', () => {
+                    orderViewMode = 'grouped';
+                    btnGrouped.className = 'py-2.5 rounded-lg text-xs font-bold bg-sage-dark text-white transition';
+                    btnFlat.className = 'py-2.5 rounded-lg text-xs font-bold text-charcoal/70 hover:bg-bgWarm transition';
+                    renderOrders();
+                    safeRefreshIcons();
+                });
+                btnFlat.addEventListener('click', () => {
+                    orderViewMode = 'flat';
+                    btnFlat.className = 'py-2.5 rounded-lg text-xs font-bold bg-sage-dark text-white transition';
+                    btnGrouped.className = 'py-2.5 rounded-lg text-xs font-bold text-charcoal/70 hover:bg-bgWarm transition';
+                    renderOrders();
+                    safeRefreshIcons();
+                });
+
+                document.getElementById('btn-clear-orders').addEventListener('click', () => {
+                    dishes.forEach(d => d.ingredients.forEach(i => { i.ordered = false; }));
+                    saveData();
+                    renderAll();
+                    showToast('Spunte lista spesa azzerate');
+                });
+                document.getElementById('btn-copy-whatsapp').addEventListener('click', handleCopyWhatsApp);
+                document.getElementById('btn-send-keep').addEventListener('click', handleSendToKeep);
+
+                // Conferme e chiusura modali
+                document.addEventListener('click', (e) => {
+                    const closeBtn = e.target.closest('[data-close-modal]');
+                    if (closeBtn) {
+                        closeModal(closeBtn.dataset.closeModal);
+                        return;
+                    }
+
+                    const actionEl = e.target.closest('[data-action]');
+                    if (!actionEl) return;
+
+                    const action = actionEl.dataset.action;
+                    const dishId = actionEl.dataset.dishId;
+                    const dish = dishes.find(d => d.id === dishId);
+
+                    if (action === 'toggle-dish' && dish) {
+                        dish.open = !dish.open;
+                        saveData();
+                        renderPreps();
+                        safeRefreshIcons();
+                    } else if (action === 'toggle-prep' && dish) {
+                        const prep = dish.preps.find(p => p.id === actionEl.dataset.prepId);
+                        if (prep) {
+                            prep.done = !prep.done;
+                            saveData();
+                            renderAll();
+                        }
+                    } else if (action === 'delete-prep' && dish) {
+                        dish.preps = dish.preps.filter(p => p.id !== actionEl.dataset.prepId);
+                        saveData();
+                        renderAll();
+                        showToast('Preparazione rimossa');
+                    } else if (action === 'open-delete-dish' && dish) {
+                        dishIdToDelete = dish.id;
+                        document.getElementById('delete-dish-name').textContent = dish.name;
+                        openModal('modal-delete-dish');
+                    } else if (action === 'toggle-order' && dish) {
+                        const ing = dish.ingredients.find(i => i.id === actionEl.dataset.ingId);
+                        if (ing) {
+                            ing.ordered = !ing.ordered;
+                            saveData();
+                            renderAll();
+                        }
+                    } else if (action === 'delete-order' && dish) {
+                        dish.ingredients = dish.ingredients.filter(i => i.id !== actionEl.dataset.ingId);
+                        saveData();
+                        renderAll();
+                        showToast('Ingrediente rimosso');
+                    }
+                });
+
+                // Salvataggio note/quantità ingrediente
+                document.addEventListener('input', (e) => {
+                    const input = e.target.closest('[data-role="order-note"]');
+                    if (!input) return;
+                    const dish = dishes.find(d => d.id === input.dataset.dishId);
+                    if (!dish) return;
+                    const ing = dish.ingredients.find(i => i.id === input.dataset.ingId);
+                    if (ing) {
+                        ing.note = input.value;
+                        saveData();
+                    }
+                });
+
+                // Submit dinamici (aggiunta preparazione o ingrediente nel piatto)
+                document.addEventListener('submit', (e) => {
+                    const form = e.target.closest('form[data-form]');
+                    if (!form) return;
+                    e.preventDefault();
+
+                    const dish = dishes.find(d => d.id === form.dataset.dishId);
+                    if (!dish) return;
+
+                    if (form.dataset.form === 'add-prep') {
+                        const input = form.querySelector('input[name="prepText"]');
+                        const text = input.value.trim();
+                        if (!text) return;
+                        dish.preps.push({
+                            id: `prep_${Date.now()}`,
+                            text,
+                            done: false
+                        });
+                        saveData();
+                        renderAll();
+                        showToast('Preparazione aggiunta');
+                    } else if (form.dataset.form === 'add-ing') {
+                        const nameInput = form.querySelector('input[name="ingName"]');
+                        const noteInput = form.querySelector('input[name="ingNote"]');
+                        const name = nameInput.value.trim();
+                        if (!name) return;
+                        dish.ingredients.push({
+                            id: `ing_${Date.now()}`,
+                            name,
+                            note: noteInput.value.trim(),
+                            ordered: false
+                        });
+                        saveData();
+                        renderAll();
+                        showToast(`"${name}" aggiunto a ${dish.name}`);
+                    }
+                });
+
+                // Modale Nuovo piatto
+                document.getElementById('new-dish-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('new-dish-name').value.trim();
+                    const category = document.getElementById('new-dish-category').value;
+                    const prepsRaw = document.getElementById('new-dish-preps').value;
+                    const ingsRaw = document.getElementById('new-dish-ingredients').value;
+                    if (!name) return;
+
+                    const parseList = (raw) => raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+                    const newId = `dish_${Date.now()}`;
+
+                    dishes.unshift({
+                        id: newId,
+                        category,
+                        name,
+                        open: true,
+                        preps: parseList(prepsRaw).map((text, idx) => ({
+                            id: `prep_${newId}_${idx}`,
+                            text,
+                            done: false
+                        })),
+                        ingredients: parseList(ingsRaw).map((ingName, idx) => ({
+                            id: `ing_${newId}_${idx}`,
+                            name: ingName,
+                            note: '',
+                            ordered: false
+                        }))
+                    });
+
+                    saveData();
+                    e.target.reset();
+                    closeModal('modal-new-dish');
+                    renderAll();
+                    showToast(`Piatto "${name}" creato!`);
+                });
+
+                // Azioni di conferma modali
+                document.getElementById('btn-confirm-reset-preps').addEventListener('click', () => {
+                    dishes.forEach(d => d.preps.forEach(p => { p.done = false; }));
+                    saveData();
+                    closeModal('modal-reset-preps');
+                    renderAll();
+                    showToast('Spunte preparazioni azzerate');
+                });
+
+                document.getElementById('btn-confirm-restore').addEventListener('click', () => {
+                    dishes = buildInitialData();
+                    saveData();
+                    closeModal('modal-restore-menu');
+                    renderAll();
+                    showToast('Menu base ripristinato (20 piatti)');
+                });
+
+                document.getElementById('btn-confirm-delete-dish').addEventListener('click', () => {
+                    if (!dishIdToDelete) return;
+                    const target = dishes.find(d => d.id === dishIdToDelete);
+                    dishes = dishes.filter(d => d.id !== dishIdToDelete);
+                    dishIdToDelete = null;
+                    saveData();
+                    closeModal('modal-delete-dish');
+                    renderAll();
+                    showToast(target ? `"${target.name}" eliminato` : 'Piatto eliminato');
+                });
+            }
+
+            // ================= AVVIO =================
+            function init() {
+                try {
+                    const dateStr = new Date().toLocaleDateString('it-IT', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long'
+                    });
+                    document.getElementById('current-date').textContent = dateStr;
+                } catch (err) {
+                    document.getElementById('current-date').textContent = 'Gestione Cucina';
+                }
+
+                loadData();
+                bindEvents();
+                renderAll();
+            }
+
+            window.addEventListener('DOMContentLoaded', init);
+        })();
+    </script>
+</body>
+</html>
