@@ -1,0 +1,41 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Scarica progetto
+        uses: actions/checkout@v4
+
+      - name: Installa Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installa Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepara progetto Android
+        run: |
+          mkdir -p app/src/main/assets
+          mkdir -p app/src/main/java
+          cp index.html app/src/main/assets/index.html
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp MainActivity.kt app/src/main/java/
+          cp "build (1).gradle" app/build.gradle
+
+      - name: Compila APK
+        run: gradle assembleDebug
+
+      - name: Salva APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImbarcoVeg-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
